@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Héo ơi, đừng mở vội</title>
+<style>
+/* ===== Font cục bộ (thư mục fonts/), không gọi mạng ===== */
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: block; src: url(fonts/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: block; src: url(fonts/be-vietnam-pro-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-display: block; src: url(fonts/be-vietnam-pro-vietnamese-800-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-display: block; src: url(fonts/be-vietnam-pro-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Playfair Display"; font-weight: 900; font-display: block; src: url(fonts/playfair-display-vietnamese-900-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Playfair Display"; font-weight: 900; font-display: block; src: url(fonts/playfair-display-latin-900-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pacifico"; font-weight: 400; font-display: block; src: url(fonts/pacifico-vietnamese-400-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Pacifico"; font-weight: 400; font-display: block; src: url(fonts/pacifico-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --cream: #FFF6EA; --orange: #F26A2E; --yellow: #F5C242; --sage: #6E8F7E;
+  --sky: #AFC3CE; --navy: #1E2A4A; --ink: #3A2A20;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0d1430; overflow: hidden; }
+body { font-family: "Be Vietnam Pro", system-ui, sans-serif; color: var(--cream); }
+img { display: block; user-select: none; -webkit-user-drag: none; max-width: none; }
+
+/* Khung cố định 1080×1920, co giãn bằng JS */
+#wrap { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; background: var(--navy); visibility: hidden; }
+.abs { position: absolute; }
+
+/* ===== Các lớp chiều sâu: máy quay giả lập đẩy mỗi lớp theo hệ số riêng (xem CAM_DEPTH) ===== */
+.layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; will-change: transform; }
+#bg { position: absolute; left: -140px; top: -180px; width: 1360px; height: 2280px; object-fit: cover; }
+.star { position: absolute; background: var(--cream); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 6px rgba(255,246,234,.9)); }
+.star.dot { clip-path: none; border-radius: 50%; }
+.cloud { position: absolute; height: auto; filter: brightness(.62) saturate(.75); }
+#hill { position: absolute; left: -600px; top: 1380px; width: 2280px; height: 900px; }
+
+/* Ánh sáng từ hộp quà */
+#glow { left: 220px; top: 640px; width: 1000px; height: 1000px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255,236,160,.95) 0, rgba(245,194,66,.55) 22%, rgba(242,106,46,.18) 45%, rgba(242,106,46,0) 68%); mix-blend-mode: screen; }
+
+/* Hộp quà = thân hộp (gift-open) + nắp (gift), hình học giữ từ bản 1 */
+#gift { left: 470px; top: 1112px; width: 499px; height: 368px; transform-origin: 50% 100%; }
+#gift .box { position: absolute; left: 0; top: 0; width: 499px; height: 368px; z-index: 1; }
+#gift .lid { position: absolute; left: -1px; top: -232px; width: 501px; height: 301px; transform-origin: 88% 92%; z-index: 4; }
+#rays { position: absolute; left: -250px; top: -440px; width: 1000px; height: 1000px; opacity: 0; z-index: 0;
+  background: radial-gradient(circle, rgba(255,243,176,.95) 0, rgba(245,194,66,.55) 16%, rgba(245,194,66,0) 42%),
+    repeating-conic-gradient(from 0deg, rgba(245,194,66,.42) 0deg 9deg, rgba(245,194,66,0) 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%); }
+#silWin { position: absolute; left: 52px; top: -200px; width: 396px; height: 274px; overflow: hidden; z-index: 3; opacity: 0;
+  background: radial-gradient(ellipse 70% 90% at 50% 100%, #fff7c8 0, #f9d85e 38%, rgba(245,194,66,0) 80%);
+  -webkit-mask: linear-gradient(to top, #000 55%, transparent); mask: linear-gradient(to top, #000 55%, transparent); }
+#silWin img { position: absolute; bottom: -40px; left: 0; height: 230px; width: auto; filter: brightness(0); opacity: 0; }
+.lock { position: absolute; width: 170px; height: 170px; filter: drop-shadow(0 8px 0 rgba(58,42,32,.35)); opacity: 0; }
+#lockG { left: 165px; top: 120px; z-index: 5; }
+
+/* Hiếu: #hieu (vị trí, nhảy) > .pop (nảy khi đổi dáng) > .breath (thở) > ảnh */
+#hieu { left: 120px; top: 620px; width: 420px; height: 860px; transform-origin: 50% 100%;
+  --rim: 0; filter: drop-shadow(16px -6px 26px rgba(255,214,120,var(--rim))); }
+#hieu .pop, #hieu .breath { position: absolute; inset: 0; transform-origin: 50% 100%; }
+#hieu .pose { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: auto; opacity: 0; visibility: hidden; }
+#q { position: absolute; left: 280px; top: -10px; width: 124px; height: 124px; border-radius: 50%; background: var(--cream); border: 7px solid var(--ink);
+  display: grid; place-items: center; font: 900 86px/1 "Playfair Display", serif; color: var(--orange); box-shadow: 0 7px 0 rgba(58,42,32,.35); }
+#q span { transform: translateY(-4px); }
+
+/* Polaroid manh mối: chỉ dùng dải giữa x 130–1070 của og-image */
+#pol { left: 150px; top: 230px; width: 780px; height: 632px; background: var(--cream); border: 6px solid var(--ink); border-radius: 14px;
+  padding: 24px 24px 0; opacity: 0; box-shadow: 0 18px 0 rgba(58,42,32,.4); transform-origin: 50% 0; }
+#pol .pin { position: absolute; left: 50%; top: -1200px; width: 4px; height: 1200px; margin-left: -2px; background: rgba(255,246,234,.55); }
+#pol .tape { position: absolute; left: 50%; top: -34px; width: 210px; height: 64px; margin-left: -105px; background: rgba(242,106,46,.75); transform: rotate(4deg); border-radius: 6px; }
+#ph { position: relative; width: 730px; height: 492px; overflow: hidden; border-radius: 6px; border: 5px solid var(--ink); background: #efe3d2;
+  --lx: 0; --ly: 0; --lr: 0; --k: 0.765957; --R: 60; }
+#ph > img { position: absolute; left: -99.574px; top: 0; width: 919.15px; height: 482.55px; }
+#phBlur { filter: blur(var(--blur, 22px)) saturate(1.1); }
+#phVeil { position: absolute; inset: 0; background: var(--cream); opacity: var(--veil, .35); }
+#phSharp { clip-path: circle(max(0px, calc(var(--lr) * var(--k) * 1px)) at calc(var(--lx) * var(--k) * 1px) calc(var(--ly) * var(--k) * 1px)); }
+#lens { position: absolute; left: 0; top: 0; width: calc(var(--R) * var(--k) * 2px); height: calc(var(--R) * var(--k) * 2px); border-radius: 50%;
+  border: 12px solid var(--ink); box-shadow: inset 0 0 0 7px var(--cream), 0 0 0 6px var(--cream), 0 0 40px 10px rgba(255,236,160,.35);
+  opacity: clamp(0, calc(var(--lr) - 1), 1);
+  transform: translate(calc(((var(--lx) - 130) - var(--R)) * var(--k) * 1px), calc((var(--ly) - var(--R)) * var(--k) * 1px)) scale(max(0, calc(var(--lr) / var(--R)))); }
+#lens::after { content: ""; position: absolute; width: 26px; height: 110px; left: 50%; top: 100%; background: var(--ink); border-radius: 13px; transform-origin: 50% 0; transform: translate(-50%, 2px) rotate(-38deg); }
+#lockP { left: 362px; top: 267px; width: 160px; height: 160px; z-index: 3; }
+#pol .doodle { display: block; margin: 12px auto 0; width: 150px; height: 80px; }
+
+/* ===== Chữ & HUD: không đi theo máy quay, luôn trong vùng an toàn ===== */
+#hud { position: absolute; inset: 0; pointer-events: none; }
+.outline { text-shadow: 0 6px 0 var(--ink), 5px 0 0 var(--ink), -5px 0 0 var(--ink), 0 -5px 0 var(--ink), 4px 4px 0 var(--ink), -4px 4px 0 var(--ink), 4px -4px 0 var(--ink), -4px -4px 0 var(--ink), 0 12px 0 rgba(58,42,32,.45); }
+#cach { left: 520px; top: 640px; font: 900 128px/1 "Playfair Display", serif; color: var(--yellow); letter-spacing: .02em; opacity: 0; }
+#title { left: 60px; right: 120px; top: 236px; text-align: center; font: 900 96px/1.1 "Playfair Display", serif; }
+#title .w, #end .w { display: inline-block; opacity: 0; }
+#title .hl { color: var(--orange); }
+#clock { left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 14px; opacity: 0; }
+.card { position: relative; width: 112px; height: 150px; border-radius: 20px; background: var(--cream); border: 7px solid var(--ink); overflow: hidden; box-shadow: 0 9px 0 rgba(58,42,32,.45); }
+.card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2px; background: rgba(58,42,32,.22); }
+.strip { position: absolute; left: 0; right: 0; top: 0; }
+.strip b { display: block; height: 136px; text-align: center; font: 900 112px/136px "Playfair Display", serif; font-variant-numeric: lining-nums; color: var(--navy); }
+.colon { font: 900 100px/1 "Playfair Display", serif; color: var(--cream); margin: 0 4px; transform: translateY(-8px); }
+#end { left: 60px; right: 120px; top: 1440px; text-align: center; }
+#end .l1 { font: 400 76px/1.35 "Pacifico", cursive; color: var(--yellow); }
+#end .l2 { font: 800 58px/1.4 "Be Vietnam Pro", system-ui, sans-serif; }
+#end .spark { color: var(--yellow); }
+/* Ô mật khẩu (giống ô "mã của Phú Bùi" trong thiệp: 8 chữ số) */
+#pass { left: 190px; top: 250px; width: 700px; padding: 30px 40px 36px; background: var(--cream); border: 7px solid var(--ink); border-radius: 34px;
+  box-shadow: 0 12px 0 rgba(58,42,32,.45); text-align: center; opacity: 0; }
+#pass .lbl { font: 800 40px/1 "Be Vietnam Pro", system-ui, sans-serif; letter-spacing: .14em; color: var(--ink); }
+#pass .lbl b { color: var(--orange); }
+#pass .field { display: flex; justify-content: center; align-items: center; gap: 22px; height: 108px; margin-top: 22px; border-radius: 22px;
+  border: 6px solid var(--ink); background: #fff; }
+#pass .field i { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); opacity: 0; }
+#pass .field u { width: 6px; height: 60px; background: var(--orange); border-radius: 3px; }
+#hint { left: 70px; right: 130px; top: 640px; text-align: center; font: 800 62px/1.32 "Be Vietnam Pro", system-ui, sans-serif; }
+#hint .w { display: inline-block; opacity: 0; }
+#hint .k { color: var(--yellow); }
+#hint .hl { color: var(--orange); }
+/* Nút tới thiệp: là link thật khi mở bằng trình duyệt */
+#cta { left: 170px; width: 740px; top: 1360px; height: 150px; display: grid; place-items: center; border-radius: 999px; background: var(--orange);
+  border: 8px solid var(--ink); box-shadow: 0 14px 0 var(--ink); color: var(--cream); text-decoration: none; pointer-events: auto;
+  font: 900 64px/1 "Playfair Display", serif; opacity: 0; transform-origin: 50% 50%; }
+#cta::after { content: ""; position: absolute; inset: -22px; border-radius: 999px; border: 6px solid rgba(245,194,66,.9); opacity: var(--ring, 0); transform: scale(var(--ringS, 1)); }
+#ctaSub { left: 60px; right: 120px; top: 1540px; text-align: center; font: 400 44px/1.4 "Pacifico", cursive; color: var(--yellow); opacity: 0; }
+.record #cta { pointer-events: none; }
+#ctaSub { font-size: 52px; }
+#ctaSub .s2 { color: var(--cream); font: 800 48px/1.5 "Be Vietnam Pro", system-ui, sans-serif; }
+/* ① Chọc hộp quà 5 lần */
+#tip { left: 140px; width: 800px; top: 300px; padding: 28px 0; text-align: center; background: var(--orange); color: var(--cream); border: 7px solid var(--ink);
+  border-radius: 999px; box-shadow: 0 12px 0 var(--ink); font: 800 58px/1.1 "Be Vietnam Pro", system-ui, sans-serif; opacity: 0; }
+#tap { left: 603px; top: 1250px; width: 180px; height: 180px; border-radius: 50%; border: 12px solid var(--yellow); box-shadow: 0 0 30px rgba(245,194,66,.8); opacity: 0; }
+.tapN { position: absolute; left: 800px; top: 1020px; width: 120px; height: 120px; border-radius: 50%; background: var(--cream); border: 7px solid var(--ink);
+  display: grid; place-items: center; font: 900 76px/1 "Playfair Display", serif; color: var(--orange); box-shadow: 0 8px 0 rgba(58,42,32,.45); opacity: 0; }
+.fx { position: absolute; left: 0; top: 0; width: 68px; height: 76px; opacity: 0; pointer-events: none; }
+
+/* ===== Hậu kỳ: màu theo hồi, vignette, hạt phim ===== */
+#grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: #3a4fa0; opacity: .35; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 62% at 50% 46%, rgba(5,8,25,0) 55%, rgba(5,8,25,.6) 100%); }
+#grain { position: absolute; left: -100px; top: -100px; width: 1280px; height: 2120px; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .5s steps(4) infinite; }
+@keyframes grain { 0% { transform: translate(0,0); } 25% { transform: translate(-37px,21px); } 50% { transform: translate(28px,-44px); } 75% { transform: translate(-12px,33px); } }
+
+/* Nút phát lại (ẩn với ?record) */
+#replay { position: fixed; right: 16px; bottom: 16px; z-index: 10; font: 800 15px/1 "Be Vietnam Pro", system-ui, sans-serif; color: var(--ink); background: var(--cream);
+  border: 3px solid var(--ink); border-radius: 999px; padding: 12px 18px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
+#replay:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.record #replay, .still #replay { display: none; }
+.record, .record * { cursor: none !important; }
+@media (prefers-reduced-motion: reduce) { #grain { animation: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage" aria-label="Teaser sinh nhật Héo">
+  <!-- lớp xa: nền trời + sao -->
+  <div class="layer" id="Lfar">
+    <img id="bg" src="nen-dem-sao.webp" alt="" />
+    <div id="stars"></div>
+  </div>
+  <!-- lớp giữa: mây trên trời -->
+  <div class="layer" id="Lmid">
+    <img class="cloud" id="cl1" src="deco/cloud-a.webp" alt="" style="left:40px;top:420px;width:340px;opacity:.45" />
+    <img class="cloud" id="cl2" src="deco/cloud-d.webp" alt="" style="left:700px;top:260px;width:300px;opacity:.35" />
+    <img class="cloud" id="cl3" src="deco/cloud-b.webp" alt="" style="left:620px;top:900px;width:320px;opacity:.3" />
+  </div>
+  <!-- lớp chính: đồi, ánh sáng, hộp quà, Hiếu, polaroid -->
+  <div class="layer" id="Lfront">
+    <svg id="hill" viewBox="0 0 2280 900" aria-hidden="true">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26335f"/><stop offset=".35" stop-color="#18213f"/><stop offset="1" stop-color="#0e1429"/></linearGradient></defs>
+      <path d="M0 140 C260 40 520 120 760 90 C1000 60 1180 120 1380 96 C1640 64 1900 30 2280 110 L2280 900 L0 900Z" fill="url(#hg)" stroke="#3b4c88" stroke-width="6"/>
+    </svg>
+    <div id="glow" class="abs"></div>
+    <div id="gift" class="abs">
+      <div id="rays"></div>
+      <img class="box" src="gift-open.webp" alt="" />
+      <div id="silWin">
+        <img src="runA.webp" alt="" />
+        <img src="archer.webp" alt="" />
+        <img src="summit.webp" alt="" />
+      </div>
+      <img class="lid" src="gift.webp" alt="" />
+      <svg class="lock" id="lockG" viewBox="0 0 170 170" aria-hidden="true"><use href="#lockArt"/></svg>
+    </div>
+    <div id="hieu" class="abs">
+      <div class="pop"><div class="breath">
+        <img class="pose" data-pose="idle" src="idle-full.webp" alt="" />
+        <img class="pose" data-pose="jump" src="jump.webp" alt="" />
+        <img class="pose" data-pose="pout" src="pout.webp" alt="" />
+      </div></div>
+      <div id="q"><span>?</span></div>
+    </div>
+    <div id="pol" class="abs">
+      <div class="pin"></div>
+      <div class="tape"></div>
+      <div id="ph">
+        <img id="phBlur" src="og-image.jpg" alt="" />
+        <div id="phVeil"></div>
+        <img id="phSharp" src="og-image.jpg" alt="" />
+        <div id="lens"></div>
+        <svg class="lock abs" id="lockP" viewBox="0 0 170 170" aria-hidden="true"><use href="#lockArt"/></svg>
+      </div>
+      <!-- hình vẽ tay dưới ảnh: bánh sinh nhật 2 tầng, 2 nến -->
+      <svg class="doodle" viewBox="0 0 150 80" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M66 3 q6 6 0 11 q-6 -5 0 -11Z M84 3 q6 6 0 11 q-6 -5 0 -11Z" fill="#F5C242" stroke="#F26A2E" stroke-width="2.5"/>
+        <path d="M66 17 V30 M84 17 V30" stroke="#3A2A20" stroke-width="5"/>
+        <rect x="50" y="30" width="50" height="19" rx="5" fill="#FFF6EA" stroke="#F26A2E" stroke-width="5"/>
+        <rect x="37" y="48" width="76" height="24" rx="5" fill="#FFF6EA" stroke="#F26A2E" stroke-width="5"/>
+        <path d="M39 56 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0 q6 7 12 0" stroke="#F26A2E" stroke-width="4"/>
+        <path d="M28 76 H122" stroke="#3A2A20" stroke-width="5"/>
+        <path d="M8 46 q8 -10 16 0 M126 46 q8 -10 16 0" stroke="#3A2A20" stroke-width="5"/>
+      </svg>
+    </div>
+    <div id="fxFront"></div>
+  </div>
+  <!-- lớp gần: mây sát ống kính (chạy nhanh nhất) -->
+  <div class="layer" id="Lnear">
+    <img class="cloud" id="cl4" src="deco/cloud-c.webp" alt="" style="left:-140px;top:1700px;width:560px;opacity:.9" />
+    <img class="cloud" id="cl5" src="deco/cloud-b.webp" alt="" style="left:640px;top:1760px;width:540px;opacity:.85" />
+  </div>
+
+  <div id="grade"></div>
+  <div id="vig"></div>
+
+  <!-- chữ: tối đa 3 câu (CẠCH là tiếng động) -->
+  <div id="hud">
+    <div id="cach" class="abs outline"></div>
+    <h1 id="title" class="abs outline"></h1>
+    <div id="clock" class="abs">
+      <div class="card"><div class="strip"></div></div><div class="card"><div class="strip"></div></div>
+      <span class="colon outline">:</span>
+      <div class="card"><div class="strip"></div></div><div class="card"><div class="strip"></div></div>
+    </div>
+    <p id="end" class="abs outline"></p>
+    <div id="pass" class="abs">
+      <div class="lbl"><b>②</b> 🔒 <b>MẬT KHẨU</b></div>
+      <div class="field"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u></u></div>
+    </div>
+    <div id="tip" class="abs"></div>
+    <div id="tap" class="abs"></div>
+    <div class="tapN">1</div><div class="tapN">2</div><div class="tapN">3</div><div class="tapN">4</div><div class="tapN">5</div>
+    <p id="hint" class="abs outline"></p>
+    <a id="cta" class="abs" target="_blank" rel="noopener"></a>
+    <div id="ctaSub" class="abs outline"></div>
+    <div id="fxHud"></div>
+  </div>
+  <div id="grain"></div>
+</div>
+</div>
+<button id="replay" type="button">↻ Phát lại</button>
+
+<!-- ổ khóa dùng chung -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><g id="lockArt">
+    <circle cx="85" cy="85" r="78" fill="#F26A2E" stroke="#3A2A20" stroke-width="8"/>
+    <path d="M61 80V62a24 24 0 0 1 48 0v18" fill="none" stroke="#3A2A20" stroke-width="22" stroke-linecap="round"/>
+    <path d="M61 80V62a24 24 0 0 1 48 0v18" fill="none" stroke="#FFF6EA" stroke-width="10" stroke-linecap="round"/>
+    <rect x="46" y="74" width="78" height="60" rx="13" fill="#FFF6EA" stroke="#3A2A20" stroke-width="7"/>
+    <circle cx="85" cy="99" r="9" fill="#3A2A20"/><rect x="81" y="101" width="8" height="19" rx="4" fill="#3A2A20"/>
+  </g></defs>
+</svg>
+
+<!-- GSAP 3.13.0 (cdnjs) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script>
+/* ======================================================================
+   CHỈNH Ở ĐÂY
+   ====================================================================== */
+const CONFIG = {
+  // Thời lượng từng cảnh (giây). Tổng hiện tại: 26.2 giây (27.2 khi ?loop).
+  // Bên trong mỗi cảnh, các mốc được co giãn theo tỉ lệ nên đổi số ở đây là cả cảnh nhanh/chậm theo.
+  dur: {
+    hook: 1.4,    // 1. Móc câu: cận cảnh Héo ghé sát khe hộp sáng, rồi kéo máy ra toàn cảnh
+    try1: 3.0,    // 2. Lần thử 1: nhảy lên giật nắp → nắp sập CẠCH, bị hất văng
+    try2: 3.6,    // 3. Lần thử 2: rón rén nhòm khe → máy đẩy sát khe, 3 bóng đen lướt qua → sập
+    try3: 4.4,    // 4. Lần thử 3: polaroid manh mối thả xuống, kính lúp soi → ổ khóa đập lên che
+    finale: 4.8,  // 5. Chốt: tiêu đề, đồng hồ lật về 00:00, lời hẹn
+    hint: 5.8,    // 6. ① chọc hộp quà 5 lần → ② ô mật khẩu: gõ 8 số → sai, rung → hiện gợi ý
+    cta: 3.2,     // 7. Nút "Mở thiệp" (khung cuối của video, đứng yên ở đây)
+    back: 1.0,    // 8. Chỉ khi ?loop: quay về khung đầu để lặp liền mạch
+  },
+  // Độ mờ ảnh manh mối (px, nên ≥ 20) và độ đục lớp kem phủ (0–1)
+  blur: 22,
+  veil: 0.35,
+  // Kính lúp: tọa độ theo pixel của og-image.jpg (1200×630), chỉ dùng vùng x 130–1070.
+  // Thứ tự: mũ tiệc của Hiếu → nến "24" → mép tay áo hoodie xám (không bao giờ đi tới mặt người bên phải).
+  lens: {
+    // r: bán kính kính lúp (pixel og-image). zoom: máy quay đẩy sát vào điểm đang soi (1.3 = cả polaroid).
+    // ĐỪNG tăng r ở điểm nến: má người bên phải cách tâm nến chỉ khoảng 60px.
+    stops: [
+      { x: 393, y: 118, r: 60, hold: 0.5, zoom: 1.8 },
+      { x: 600, y: 330, r: 50, hold: 0.6, zoom: 2.6 },
+      { x: 712, y: 455, r: 60, hold: 0.2, zoom: 2.0 },
+    ],
+  },
+  // Câu chữ (tối đa 3 câu). Từ có dấu * ở đầu sẽ tô cam.
+  text: {
+    cach: "CẠCH!",
+    title: "Chưa tới giờ đâu *Héo ơi!",
+    end1: "00:00 · 01·12",
+    end2: "Nhớ thức nhé ✦",
+    // gợi ý: từ có * tô cam, có ^ tô vàng
+    hint: "^Gợi ^ý: điểm giống nhau của *2 *đứa là ^mật ^khẩu",
+    cta: "Mở thiệp của Héo →",
+    ctaSub: "mở được lúc 00:00 · 01·12",
+    ctaSub2: "nôn thì chọc quà 5 lần rồi nhập mã",
+    tip: "① Chọc hộp quà 5 lần",
+  },
+  // Nút cuối dẫn tới đây (lấy từ meta.siteUrl của thiệp)
+  link: "https://hieu-birthday.vercel.app/",
+};
+/* ====================================================================== */
+
+/* fromTo tự áp giá trị đầu ngay lúc tạo → làm hỏng khung đầu và tua ?t=.
+   Dùng set + to: tua ngược qua mốc này sẽ trả về đúng trạng thái trước đó. */
+gsap.core.Timeline.prototype.ft = function (t, a, b, at) { return this.set(t, a, at).to(t, b, at); };
+
+const qs = new URLSearchParams(location.search);
+const RECORD = qs.has("record");
+const LOOP = qs.has("loop");
+const STILL = qs.has("t");
+const REDUCED = qs.has("reduced") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (RECORD) document.body.classList.add("record");
+if (STILL) document.body.classList.add("still");
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const stage = $("#stage"), wrap = $("#wrap");
+function fit() {
+  const W = wrap.clientWidth, H = wrap.clientHeight, s = Math.min(W / 1080, H / 1920);
+  stage.style.transform = `translate(${(W - 1080 * s) / 2}px,${(H - 1920 * s) / 2}px) scale(${s})`;
+}
+addEventListener("resize", fit); fit();
+
+/* Chữ từ CONFIG */
+const words = (str) => str.split(" ").map((w) =>
+  w.startsWith("*") ? `<span class="w hl">${w.slice(1)}</span>` :
+  w.startsWith("^") ? `<span class="w k">${w.slice(1)}</span>` :
+  `<span class="w${w === "✦" ? " spark" : ""}">${w}</span>`).join(" ");
+$("#cach").textContent = CONFIG.text.cach;
+$("#title").innerHTML = words(CONFIG.text.title).replace(/(<span class="w">đâu<\/span>) /, "$1<br>");
+$("#end").innerHTML = `<span class="l1">${words(CONFIG.text.end1)}</span><br><span class="l2">${words(CONFIG.text.end2)}</span>`;
+$("#hint").innerHTML = words(CONFIG.text.hint);
+$("#cta").textContent = CONFIG.text.cta;
+$("#cta").href = CONFIG.link;
+$("#ctaSub").innerHTML = `${CONFIG.text.ctaSub}<br><span class="s2">${CONFIG.text.ctaSub2}</span>`;
+$("#tip").textContent = CONFIG.text.tip;
+$("#ph").style.setProperty("--blur", CONFIG.blur + "px");
+$("#ph").style.setProperty("--veil", CONFIG.veil);
+$("#ph").style.setProperty("--R", Math.max(...CONFIG.lens.stops.map((st) => st.r)));
+
+/* Số ngẫu nhiên có hạt giống: lần lặp nào cũng giống hệt */
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const R = rng(1212);
+
+/* Chuyển động nền (sao, mây, nhịp thở) nằm trong timeline riêng `amb` để ?t= tua được, xuất từng khung không giật */
+const amb = gsap.timeline();
+
+/* Sao nhấp nháy (lớp xa) */
+const starBox = $("#stars");
+for (let i = 0; i < 60; i++) {
+  const d = document.createElement("div"), big = R() < 0.3, size = big ? 14 + R() * 14 : 5 + R() * 6;
+  d.className = "star" + (big ? "" : " dot");
+  Object.assign(d.style, { left: -100 + R() * 1280 + "px", top: -120 + R() * 1300 + "px", width: size + "px", height: size + "px", opacity: 0.35 + R() * 0.6 });
+  starBox.appendChild(d);
+  if (!REDUCED) amb.to(d, { opacity: 0.12 + R() * 0.25, scale: 0.55, duration: 0.6 + R() * 1.6, repeat: -1, yoyo: true, ease: "sine.inOut" }, R() * 2);
+}
+/* Mây trôi rất chậm (không nằm trong timeline chính) */
+if (!REDUCED) [["#cl1", 60, 9], ["#cl2", -50, 11], ["#cl3", 40, 13], ["#cl4", 70, 7], ["#cl5", -60, 8]].forEach(([s, dx, d]) =>
+  amb.to(s, { x: dx, duration: d, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0));
+
+/* ===== Máy quay giả lập: tâm nhìn (cx, cy) + độ phóng s, mỗi lớp nhân theo hệ số chiều sâu ===== */
+const CAM_DEPTH = { Lfar: 0.18, Lmid: 0.45, Lfront: 1, Lnear: 1.35 };
+const SHOTS = {
+  hook: { cx: 600, cy: 1030, s: 1.55 },   // cận: mặt Hiếu + khe hộp sáng
+  wide: { cx: 560, cy: 1040, s: 1.1 },       // toàn cảnh
+  grab: { cx: 640, cy: 1000, s: 1.15 },   // đẩy nhẹ khi giật nắp
+  slit: { cx: 760, cy: 1010, s: 2.3 },    // đặc tả khe hộp
+  photo: { cx: 540, cy: 560, s: 1.3 },    // ngước lên polaroid
+  end: { cx: 540, cy: 1000, s: 0.85 },    // lùi ra cho chữ chốt
+  low: { cx: 540, cy: 760, s: 0.85 },     // hạ khung xuống, chừa chỗ cho ô mật khẩu + gợi ý
+};
+const cam = { ...SHOTS.hook, shx: 0, shy: 0 };
+const layers = Object.keys(CAM_DEPTH).map((id) => [document.getElementById(id), CAM_DEPTH[id]]);
+function applyCam() {
+  for (const [el, d] of layers) {
+    const s = 1 + (cam.s - 1) * d, cx = 540 + (cam.cx - 540) * d, cy = 960 + (cam.cy - 960) * d;
+    el.style.transform = `translate(${540 - cx * s + cam.shx * d}px,${960 - cy * s + cam.shy * d}px) scale(${s})`;
+  }
+}
+gsap.ticker.add(applyCam);
+const camTo = (tl, shot, d, ease, at) => tl.to(cam, { ...SHOTS[shot], duration: d, ease }, at);
+const shake = (tl, at, amp = 18, d = 0.35) => tl.to(cam, { keyframes: { shx: [0, -amp, amp * 0.8, -amp * 0.5, amp * 0.3, 0], shy: [0, amp * 0.5, -amp * 0.4, amp * 0.3, 0, 0] }, duration: d, ease: "none" }, at);
+
+/* Lấp lánh */
+const mk = (box, n) => Array.from({ length: n }, () => { const im = document.createElement("img"); im.src = "sparkle.webp"; im.className = "fx"; im.alt = ""; $(box).appendChild(im); return im; });
+const leak1 = mk("#fxFront", 8), leak2 = mk("#fxFront", 6), rain = mk("#fxHud", 16);
+
+/* Đồng hồ lật số: cuộn từ số đầu về 0 → dừng ở 00:00 */
+const STRIPS = [[2, 1, 0], [3, 2, 1, 0], [5, 4, 3, 2, 1, 0], [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]];
+const strips = $$(".strip"), CELL = 136;
+strips.forEach((s, i) => (s.innerHTML = STRIPS[i].map((n) => `<b>${n}</b>`).join("")));
+
+/* Hiếu */
+const P = {}; $$("#hieu .pose").forEach((im) => (P[im.dataset.pose] = im));
+const poseImgs = Object.values(P), pop = $("#hieu .pop"), breath = $("#hieu .breath");
+const sizePoses = () => poseImgs.forEach((im) => (im.style.height = (im.naturalHeight * 860) / 760 + "px"));
+function pose(tl, name, at, squash = true) {
+  tl.set(poseImgs, { autoAlpha: 0 }, at).set(P[name], { autoAlpha: 1 }, at);
+  if (squash) tl.ft(pop, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1,.45)" }, at);
+}
+
+const gift = $("#gift"), lid = $("#gift .lid"), rays = $("#rays"), silWin = $("#silWin"), sils = $$("#silWin img");
+const glow = $("#glow"), lockG = $("#lockG"), lockP = $("#lockP"), hieu = $("#hieu"), q = $("#q");
+const pol = $("#pol"), ph = $("#ph"), cach = $("#cach"), title = $("#title"), titleW = $$("#title .w");
+const clock = $("#clock"), cards = $$(".card"), end = $("#end"), endW = $$("#end .w"), grade = $("#grade");
+const pass = $("#pass"), dots = $$("#pass .field i"), caret = $("#pass .field u"), field = $("#pass .field");
+const hint = $("#hint"), hintW = $$("#hint .w"), cta = $("#cta"), ctaSub = $("#ctaSub");
+const tip = $("#tip"), tap = $("#tap"), tapNs = $$(".tapN");
+const lensTo = (o, d, ease) => { const v = {}; if ("x" in o) v["--lx"] = o.x; if ("y" in o) v["--ly"] = o.y; if ("r" in o) v["--lr"] = o.r; return { ...v, duration: d, ease }; };
+const LS = CONFIG.lens.stops;
+
+/* Ánh sáng/màu theo hồi */
+const LOOK = {
+  night: { backgroundColor: "#3a4fa0", opacity: 0.35 },
+  gold: { backgroundColor: "#F5C242", opacity: 0.3 },
+  alarm: { backgroundColor: "#F26A2E", opacity: 0.5 },
+  warm: { backgroundColor: "#FFD9A8", opacity: 0.28 },
+};
+const look = (tl, k, d, at) => tl.to(grade, { ...LOOK[k], duration: d, ease: "sine.inOut" }, at);
+/* Khe hộp: 0 = đóng, 1 = hé (khung đầu), 2 = mở to */
+const LID = { 0: { x: 0, y: 0, rotation: 0 }, 1: { x: 6, y: -40, rotation: -4 }, 2: { x: -20, y: -230, rotation: -18 }, peek: { x: 10, y: -150, rotation: -13 } };
+const LIGHT = { 0: [0, 0, 0, 0], 1: [0.75, 0.6, 0.85, 0.4], 2: [1, 0.85, 1, 0.6], peek: [0.75, 0.55, 1, 0.45] }; // glow, rays, silWin, rim
+function light(tl, k, d, at) {
+  const [g, r, w, rim] = LIGHT[k];
+  tl.to(glow, { opacity: g, duration: d }, at).to(rays, { opacity: r, duration: d }, at).to(silWin, { opacity: w, duration: d }, at).to(hieu, { "--rim": rim, duration: d }, at);
+}
+
+/* Trạng thái đầu = khung móc câu (cũng là khung cuối, để lặp liền mạch) */
+function initial() {
+  gsap.set(stage, { visibility: "visible" });
+  Object.assign(cam, SHOTS.hook, { shx: 0, shy: 0 });
+  gsap.set([tip, tap, ...tapNs, pass, cta, ctaSub, ...hintW, ...dots, pol, cach, clock, lockG, lockP, ...titleW, ...endW, ...sils, ...leak1, ...leak2, ...rain], { autoAlpha: 0 });
+  gsap.set([title, end, hint], { autoAlpha: 1 });
+  gsap.set(hint, { y: 0 }); gsap.set(cta, { scale: 1, "--ring": 0, "--ringS": 1 }); gsap.set(field, { borderColor: "#3A2A20", x: 0 });
+  gsap.set(gift, { x: 0, y: 0, scale: 1, rotation: 0 });
+  gsap.set(lid, LID[1]);
+  gsap.set(hieu, { x: 120, y: 0, rotation: 6, scaleX: 1, scaleY: 1 });
+  gsap.set(poseImgs, { autoAlpha: 0 }); gsap.set(P.idle, { autoAlpha: 1 });
+  gsap.set(q, { autoAlpha: 1, scale: 1, rotation: 0 });
+  const [g, r, w, rim] = LIGHT[1];
+  gsap.set(glow, { opacity: g }); gsap.set(rays, { opacity: r }); gsap.set(silWin, { opacity: w }); gsap.set(hieu, { "--rim": rim });
+  gsap.set(grade, LOOK.night);
+  gsap.set(strips, { y: 0 });
+  gsap.set(ph, { "--lx": LS[0].x, "--ly": LS[0].y, "--lr": 0 });
+  gsap.set(pol, { x: 0, y: 0, scale: 1, rotation: -3 });
+  gsap.set("#pol .pin", { autoAlpha: 1 });
+}
+
+/* Lấp lánh bung từ khe hộp (tọa độ thế giới) */
+function leak(tl, list, at, x = 720, y = 1110) {
+  list.forEach((b, i) => {
+    const a = -Math.PI * (0.15 + 0.7 * (i / (list.length - 1))), d = 200 + R() * 170;
+    tl.ft(b, { autoAlpha: 1, x: x - 34, y: y - 38, scale: 0, rotation: 0 },
+      { x: x - 34 + Math.cos(a) * d, y: y - 38 + Math.sin(a) * d, scale: 0.8 + R() * 0.7, rotation: 140, duration: 0.75, ease: "power2.out" }, at + i * 0.03)
+      .to(b, { autoAlpha: 0, duration: 0.3 }, at + 0.5 + i * 0.03);
+  });
+}
+
+/* ======================= CẢNH ======================= */
+function hook() {
+  // 0–1.4s: khung đầu đã "đẹp" ngay từ 0s (ảnh bìa trên Messenger/Zalo). Máy đẩy nhẹ, khe sáng thở, rồi giật máy ra toàn cảnh.
+  const tl = gsap.timeline();
+  tl.to(cam, { s: 1.63, cx: 615, duration: 0.85, ease: "sine.inOut" }, 0)
+    .to(glow, { opacity: 0.8, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.1)
+    .to(lid, { y: -52, duration: 0.18, yoyo: true, repeat: 1, ease: "power1.out" }, 0.45)
+    .to(q, { keyframes: { rotation: [0, 14, -10, 6, 0] }, duration: 0.55, ease: "none" }, 0.2);
+  camTo(tl, "wide", 0.5, "power3.inOut", 0.88);
+  return tl;
+}
+function try1() {
+  // Lần 1: lấy đà → nhảy giật nắp → nắp sập CẠCH, Héo văng ngược → hộp "cười" rung rung
+  const tl = gsap.timeline();
+  tl.to(q, { autoAlpha: 0, scale: 0, duration: 0.2, ease: "back.in(2)" }, 0)
+    .to(hieu, { rotation: 0, scaleY: 0.86, scaleX: 1.07, duration: 0.2, ease: "power2.out" }, 0.03);
+  pose(tl, "jump", 0.23, false);
+  tl.to(hieu, { x: 250, y: -300, rotation: 10, scaleX: 1, scaleY: 1, duration: 0.32, ease: "power2.out" }, 0.23)
+    .to(lid, { ...LID[2], duration: 0.28, ease: "back.out(2)" }, 0.5)
+    .to(hieu, { y: -340, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.55);
+  light(tl, 2, 0.2, 0.5); look(tl, "gold", 0.3, 0.5);
+  leak(tl, leak1, 0.55);
+  camTo(tl, "grab", 0.7, "power2.out", 0.35);
+  // sập!
+  tl.to(lid, { ...LID[0], duration: 0.12, ease: "power4.in" }, 0.95);
+  light(tl, 0, 0.12, 1.02); look(tl, "night", 0.5, 1.05);
+  tl.to(hieu, { x: -40, keyframes: { y: [-340, -400, 0] }, rotation: -14, duration: 0.5, ease: "power1.in" }, 1.0)
+    .to(gift, { scaleY: 0.86, scaleX: 1.08, duration: 0.06 }, 1.07)
+    .to(gift, { scaleY: 1, scaleX: 1, duration: 0.55, ease: "elastic.out(1,.4)" }, 1.13)
+    .ft(cach, { autoAlpha: 0, scale: 0.3, rotation: -26 }, { autoAlpha: 1, scale: 1, rotation: -8, duration: 0.35, ease: "back.out(3)" }, 1.07)
+    .to(cach, { keyframes: { rotation: [-8, -4, -9, -7] }, duration: 1.0, ease: "none" }, 1.42)
+    .to(cach, { autoAlpha: 0, y: -40, scale: 0.9, duration: 0.3, ease: "power1.in" }, 2.5);
+  shake(tl, 1.07, 22);
+  // tiếp đất
+  tl.to(hieu, { scaleY: 0.88, scaleX: 1.08, duration: 0.07 }, 1.5)
+    .to(hieu, { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1,.45)" }, 1.57)
+    .to(hieu, { keyframes: { rotation: [-14, 8, -5, 3, 0] }, duration: 0.7, ease: "none" }, 1.5);
+  pose(tl, "idle", 1.5, false);
+  camTo(tl, "wide", 0.8, "power2.inOut", 1.5);
+  // hộp quà "cười" chọc quê
+  tl.to(gift, { keyframes: { scaleY: [1, 1.06, 0.97, 1.05, 1], y: [0, -16, 0, -12, 0] }, duration: 0.8, ease: "none" }, 1.85)
+    .to(lid, { keyframes: { y: [0, -12, 0, -9, 0] }, duration: 0.8, ease: "none" }, 1.85);
+  return tl;
+}
+function try2() {
+  // Lần 2: rón rén → nắp tự hé → máy lao sát khe, 3 bóng lướt qua → sập, máy giật ra, Héo giật mình rồi phụng phịu
+  const tl = gsap.timeline();
+  tl.to(hieu, { x: 60, rotation: 9, duration: 0.8, ease: "power1.inOut" }, 0)
+    .to(hieu, { y: -14, duration: 0.1, yoyo: true, repeat: 7, ease: "sine.inOut" }, 0)
+    .to(lid, { ...LID.peek, duration: 0.45, ease: "back.out(2.4)" }, 0.6);
+  light(tl, "peek", 0.3, 0.62); look(tl, "gold", 0.6, 0.62);
+  camTo(tl, "slit", 0.7, "power3.inOut", 0.75);
+  leak(tl, leak2, 1.25);
+  sils.forEach((s, i) => {
+    const at = 1.4 + i * 0.4;
+    tl.ft(s, { autoAlpha: 1, x: -260, y: 30 }, { x: 430, y: 0, duration: 0.35, ease: "power1.inOut" }, at).set(s, { autoAlpha: 0 }, at + 0.35);
+  });
+  // sập!
+  tl.to(lid, { ...LID[0], duration: 0.12, ease: "power4.in" }, 2.65);
+  light(tl, 0, 0.1, 2.72); look(tl, "night", 0.4, 2.75);
+  tl.to(gift, { scaleY: 0.88, scaleX: 1.06, duration: 0.06 }, 2.77)
+    .to(gift, { scaleY: 1, scaleX: 1, duration: 0.5, ease: "elastic.out(1,.4)" }, 2.83);
+  shake(tl, 2.77, 26, 0.3);
+  camTo(tl, "wide", 0.5, "expo.out", 2.8);
+  pose(tl, "jump", 2.8, false);
+  tl.to(hieu, { x: 30, rotation: -6, keyframes: { y: [0, -130, 0] }, duration: 0.45, ease: "sine.inOut" }, 2.8);
+  pose(tl, "pout", 3.25);
+  tl.to(hieu, { rotation: 0, keyframes: { x: [30, 18, 40, 22, 34, 30] }, duration: 0.35, ease: "none" }, 3.25);
+  return tl;
+}
+function try3() {
+  // Lần 3: manh mối thả xuống, máy ngước lên, kính lúp soi 3 điểm → ổ khóa đập lên che kính
+  const tl = gsap.timeline();
+  pose(tl, "idle", 0.15);
+  tl.to(hieu, { rotation: -4, duration: 0.5, ease: "back.out(2)" }, 0.2);
+  tl.ft(pol, { autoAlpha: 1, y: -1150, rotation: -22 }, { y: 0, duration: 0.55, ease: "back.out(1.3)" }, 0.2)
+    .to(pol, { rotation: -3, duration: 1.0, ease: "elastic.out(1,.32)" }, 0.6);
+  camTo(tl, "photo", 0.9, "power3.inOut", 0.35);
+  look(tl, "warm", 0.6, 0.6);
+  let t = 1.1;
+  // tọa độ og-image → tọa độ thế giới (polaroid đặt ở left 150, top 230; ảnh lệch vào 35px; tỉ lệ 0.766)
+  const at = (st) => ({ cx: 185 + (st.x - 130) * 0.766 * 0.97, cy: 265 + st.y * 0.766, s: st.zoom });
+  tl.set(ph, { "--lx": LS[0].x, "--ly": LS[0].y }, t).to(ph, lensTo({ r: LS[0].r }, 0.3, "back.out(2.2)"), t)
+    .to(cam, { ...at(LS[0]), duration: 0.6, ease: "power2.inOut" }, t);
+  t += 0.3 + LS[0].hold;
+  for (let i = 1; i < LS.length; i++) {
+    tl.to(ph, lensTo({ x: LS[i].x, y: LS[i].y, r: LS[i].r }, 0.5, "power2.inOut"), t)
+      .to(cam, { ...at(LS[i]), duration: 0.6, ease: "power2.inOut" }, t);
+    t += 0.5 + LS[i].hold;
+  }
+  // ổ khóa đập lên đúng chỗ kính lúp đang soi
+  tl.ft(lockP, { autoAlpha: 0, scale: 2.6, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.28, ease: "back.out(2.5)" }, t)
+    .to(ph, lensTo({ r: 0 }, 0.15, "power2.in"), t + 0.08)
+    .to(lockP, { keyframes: { rotation: [0, 10, -8, 5, 0] }, duration: 0.5, ease: "none" }, t + 0.3);
+  shake(tl, t + 0.1, 14, 0.3);
+  look(tl, "alarm", 0.12, t + 0.1); look(tl, "warm", 0.5, t + 0.3);
+  return tl;
+}
+function finale() {
+  // Chốt: lùi máy, polaroid thu nhỏ dựa vào hộp, ổ khóa về hộp, tiêu đề + đồng hồ + lời hẹn
+  const tl = gsap.timeline();
+  camTo(tl, "end", 0.9, "power3.inOut", 0);
+  pose(tl, "jump", 0.9);
+  tl.to(pol, { x: 420, y: 790, scale: 0.36, rotation: 10, duration: 0.9, ease: "power3.inOut" }, 0)
+    .to("#pol .pin", { autoAlpha: 0, duration: 0.3 }, 0.1)
+    .to(lockP, { autoAlpha: 0, duration: 0.25 }, 0.3)
+    .ft(lockG, { autoAlpha: 0, scale: 0, rotation: -40 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2.4)" }, 0.7)
+    .to(lockG, { keyframes: { rotation: [0, 9, -7, 4, 0] }, duration: 0.5, ease: "none" }, 1.2)
+    .ft(titleW, { autoAlpha: 0, y: 40, scale: 0.6 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.08, ease: "back.out(2.2)" }, 0.25)
+    .to(hieu, { rotation: 0, keyframes: { y: [0, -60, 0] }, duration: 0.5, ease: "sine.inOut" }, 0.9)
+    .ft(clock, { autoAlpha: 0, y: -50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(1.8)" }, 0.7)
+    .ft(cards, { y: -60, rotation: -6 }, { y: 0, rotation: 0, duration: 0.5, stagger: 0.06, ease: "back.out(2)" }, 0.7);
+  strips.forEach((s, i) => tl.to(s, { y: -(STRIPS[i].length - 1) * CELL, duration: 1.0 + i * 0.15, ease: "power3.out" }, 0.9));
+  tl.to(cards, { keyframes: { scale: [1, 1.14, 1] }, duration: 0.35, stagger: 0.05, ease: "power1.out" }, 2.4)
+    .ft(endW, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.07, ease: "back.out(2)" }, 1.7);
+  rain.forEach((r, i) => {
+    const x = 60 + R() * 900, at = 2.1 + R() * 1.8;
+    tl.ft(r, { autoAlpha: 0, x, y: -60 + R() * 260, rotation: 0, scale: 0.5 + R() * 0.6 },
+      { autoAlpha: 1, y: "+=" + (650 + R() * 500), x: x + (R() - 0.5) * 120, rotation: 200, duration: 1.5, ease: "sine.in" }, at)
+      .to(r, { autoAlpha: 0, duration: 0.35 }, at + 1.15);
+  });
+  return tl;
+}
+function hintScene() {
+  // Đúng cách mở sớm trong thiệp: ① chọc hộp quà 5 lần ở màn khóa → ② ô mã hiện ra.
+  // Chữ cũ tắt, máy hạ khung; chọc quà 5 lần → ô mật khẩu rơi xuống, gõ 8 số → sai, rung → Héo phụng phịu, hiện gợi ý
+  const tl = gsap.timeline();
+  tl.to([...titleW, ...endW, clock], { autoAlpha: 0, y: -24, duration: 0.3, stagger: 0.01, ease: "power1.in" }, 0);
+  camTo(tl, "low", 0.8, "power3.inOut", 0.1);
+  // ① chọc hộp quà 5 lần: vòng chạm + hộp nảy + số đếm 1→5
+  tl.ft(tip, { autoAlpha: 0, y: -60, scale: 0.7 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 0.3)
+    .to(hieu, { x: 60, rotation: 8, duration: 0.4, ease: "back.out(2)" }, 0.4);
+  tapNs.forEach((n, i) => {
+    const at = 0.75 + i * 0.3;
+    tl.ft(tap, { autoAlpha: 1, scale: 0.3 }, { autoAlpha: 0, scale: 1.6, duration: 0.35, ease: "power2.out" }, at)
+      .to(gift, { keyframes: { scaleY: [1, 0.9, 1.04, 1], scaleX: [1, 1.07, 0.98, 1] }, duration: 0.28, ease: "none" }, at)
+      .ft(n, { autoAlpha: 1, scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.25, ease: "back.out(3)" }, at);
+    if (i < tapNs.length - 1) tl.set(n, { autoAlpha: 0 }, at + 0.3);
+  });
+  tl.to([tip, tapNs[tapNs.length - 1]], { autoAlpha: 0, y: "-=40", duration: 0.3, ease: "power1.in" }, 2.25)
+    .to(hieu, { x: 30, rotation: 0, duration: 0.4, ease: "power2.out" }, 2.2);
+  // ② ô mật khẩu
+  const o = 2.3;
+  tl.ft(pass, { autoAlpha: 0, y: -160, rotation: -4, scale: 0.9 }, { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, o)
+    .to(caret, { keyframes: { opacity: [1, 0, 1, 0, 1] }, duration: 0.8, ease: "steps(1)" }, o + 0.35);
+  dots.forEach((d, i) => tl.ft(d, { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.14, ease: "back.out(3)" }, o + 0.5 + i * 0.09));
+  // sai mã: viền cam, rung, xóa chấm
+  const wrong = o + 0.5 + dots.length * 0.09 + 0.15;
+  tl.to(field, { borderColor: "#F26A2E", duration: 0.08 }, wrong)
+    .to(pass, { keyframes: { x: [0, -26, 22, -16, 10, -4, 0] }, duration: 0.45, ease: "none" }, wrong)
+    .to(dots, { autoAlpha: 0, scale: 0, duration: 0.18, stagger: { each: 0.02, from: "end" } }, wrong + 0.35)
+    .to(field, { borderColor: "#3A2A20", duration: 0.25 }, wrong + 0.5);
+  pose(tl, "pout", wrong + 0.05);
+  tl.to(hieu, { keyframes: { x: [30, 18, 42, 24, 30] }, duration: 0.35, ease: "none" }, wrong + 0.05);
+  // gợi ý bật lên từng chữ, Héo đổi sang dáng đứng, "?" hiện trên đầu
+  const h = wrong + 0.5;
+  tl.ft(hintW, { autoAlpha: 0, y: 36, scale: 0.7 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.05, ease: "back.out(2.2)" }, h);
+  pose(tl, "idle", h + 0.3);
+  tl.ft(q, { autoAlpha: 0, scale: 0, rotation: 0 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)" }, h + 0.4)
+    .to(q, { keyframes: { rotation: [0, 14, -10, 6, 0] }, duration: 0.6, ease: "none" }, h + 0.8);
+  return tl;
+}
+function ctaScene() {
+  // Ô mật khẩu bay đi, gợi ý trượt lên trên cùng, máy về khung chốt, nút "Mở thiệp" bật lên và đập nhịp như tim
+  const tl = gsap.timeline();
+  tl.to(pass, { autoAlpha: 0, y: -120, scale: 0.85, duration: 0.4, ease: "back.in(1.6)" }, 0)
+    .to(hint, { y: -380, duration: 0.7, ease: "power3.inOut" }, 0.1)
+    .to(q, { autoAlpha: 0, scale: 0, duration: 0.25 }, 0.1);
+  camTo(tl, "end", 0.8, "power3.inOut", 0.1);
+  pose(tl, "jump", 0.6);
+  tl.to(hieu, { keyframes: { y: [0, -70, 0] }, duration: 0.5, ease: "sine.inOut" }, 0.6)
+    .ft(cta, { autoAlpha: 0, scale: 0.4, y: 60 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.55)
+    .ft(ctaSub, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, 0.95)
+    .to(cta, { keyframes: { scale: [1, 1.07, 1, 1.05, 1] }, duration: 1.0, ease: "sine.inOut" }, 1.3)
+    .ft(cta, { "--ring": 1, "--ringS": 1 }, { "--ring": 0, "--ringS": 1.25, duration: 0.8, ease: "power2.out" }, 1.35)
+    .ft(cta, { "--ring": 1, "--ringS": 1 }, { "--ring": 0, "--ringS": 1.25, duration: 0.8, ease: "power2.out" }, 2.05);
+  return tl;
+}
+function back() {
+  // Về khung đầu: chữ tắt, Héo lại ghé sát hộp, khe lại sáng, máy đẩy về đúng khung móc câu
+  const tl = gsap.timeline();
+  tl.to([...hintW, cta, ctaSub], { autoAlpha: 0, y: "-=20", duration: 0.3, stagger: 0.01, ease: "power1.in" }, 0)
+    .to([pol, lockG], { autoAlpha: 0, duration: 0.35 }, 0.05);
+  camTo(tl, "hook", 0.9, "power2.inOut", 0.1);
+  pose(tl, "idle", 0.2);
+  tl.to(hieu, { x: 120, rotation: 6, duration: 0.6, ease: "back.out(1.6)" }, 0.2)
+    .to(lid, { ...LID[1], duration: 0.5, ease: "back.out(2)" }, 0.3)
+    .ft(q, { autoAlpha: 0, scale: 0, rotation: 0 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(2.6)" }, 0.55);
+  light(tl, 1, 0.5, 0.3); look(tl, "night", 0.7, 0.2);
+  return tl;
+}
+
+/* Bản giảm chuyển động: chỉ đổi khung bằng mờ dần, kính lúp đứng yên ở cây nến */
+function reduced() {
+  const tl = gsap.timeline(), D = CONFIG.dur;
+  const cut = (at, fn) => { tl.to(stage, { opacity: 0, duration: 0.35 }, at - 0.35).call(fn, null, at).to(stage, { opacity: 1, duration: 0.35 }, at); };
+  let t = D.hook + D.try1;
+  cut(t, () => { Object.assign(cam, SHOTS.wide); gsap.set(lid, LID[0]); gsap.set(q, { autoAlpha: 0 }); gsap.set(hieu, { x: 30, rotation: 0 }); gsap.set(poseImgs, { autoAlpha: 0 }); gsap.set(P.pout, { autoAlpha: 1 }); const [g, r, w, rim] = LIGHT[0]; gsap.set(glow, { opacity: g }); gsap.set(rays, { opacity: r }); gsap.set(silWin, { opacity: w }); gsap.set(hieu, { "--rim": rim }); });
+  t += D.try2;
+  cut(t, () => { Object.assign(cam, SHOTS.photo); gsap.set(pol, { autoAlpha: 1, rotation: -3 }); gsap.set(ph, { "--lx": LS[1].x, "--ly": LS[1].y, "--lr": LS[1].r }); gsap.set(poseImgs, { autoAlpha: 0 }); gsap.set(P.idle, { autoAlpha: 1 }); gsap.set(grade, LOOK.warm); });
+  t += D.try3;
+  cut(t, () => { Object.assign(cam, SHOTS.end); gsap.set(ph, { "--lr": 0 }); gsap.set(pol, { x: 420, y: 790, scale: 0.36, rotation: 10 }); gsap.set(lockG, { autoAlpha: 1 }); gsap.set("#pol .pin", { autoAlpha: 0 }); gsap.set([...titleW, ...endW, clock], { autoAlpha: 1 }); strips.forEach((s, i) => gsap.set(s, { y: -(STRIPS[i].length - 1) * CELL })); });
+  t += D.finale;
+  cut(t, () => { Object.assign(cam, SHOTS.low); gsap.set([...titleW, ...endW, clock], { autoAlpha: 0 }); gsap.set([pass, ...hintW], { autoAlpha: 1 }); });
+  t += D.hint;
+  cut(t, () => { Object.assign(cam, SHOTS.end); gsap.set(pass, { autoAlpha: 0 }); gsap.set(hint, { y: -380 }); gsap.set([cta, ctaSub], { autoAlpha: 1 }); });
+  t += D.cta;
+  if (LOOP) { cut(t, () => { initial(); }); t += D.back; }
+  tl.to({}, { duration: 0 }, t);
+  return tl;
+}
+
+/* ======================= GHÉP & CHẠY ======================= */
+let master;
+function build() {
+  initial();
+  master = gsap.timeline({ paused: true, repeat: LOOP ? -1 : 0 });
+  if (REDUCED) { master.add(reduced()); return; }
+  amb.to(breath, { scale: 1.02, duration: 1.3, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0);
+  const parts = { hook, try1, try2, try3, finale, hint: hintScene, cta: ctaScene };
+  if (LOOP) parts.back = back; // không lặp thì dừng ở khung nút "Mở thiệp"
+  for (const [name, fn] of Object.entries(parts)) {
+    const tl = fn(), want = CONFIG.dur[name];
+    tl.to({}, { duration: 0 }, Math.max(want, 0.01));        // giữ đủ độ dài cảnh
+    if (tl.duration() > want) tl.timeScale(tl.duration() / want); // cảnh bị rút ngắn thì tua nhanh cho khớp
+    master.addLabel(name).add(tl, name);
+  }
+}
+
+$("#replay").addEventListener("click", () => master.restart());
+addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); master.paused(!master.paused()); } });
+
+const loaded = (im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; });
+const ready = Promise.all([
+  ...[...document.images].map(loaded),
+  document.fonts.load("900 96px 'Playfair Display'", "Chưa tới giờ đâu Héo ơi CẠCH 00"),
+  document.fonts.load("400 76px 'Pacifico'", "00:00 · 01·12"),
+  document.fonts.load("800 58px 'Be Vietnam Pro'", "Nhớ thức nhé"),
+  document.fonts.load("800 15px 'Be Vietnam Pro'", "Phát lại"),
+]).catch(() => {});
+Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]).then(() => {
+  sizePoses();
+  build();
+  applyCam();
+  window.__teaser = { master, CONFIG, cam };
+  if (STILL) { amb.pause(parseFloat(qs.get("t")) || 0); master.seek(parseFloat(qs.get("t")) || 0, false).pause(); applyCam(); return; } // false: chạy cả các lệnh đổi khung (bản giảm chuyển động)
+  // ?record: đứng ở khung đầu `delay` giây (mặc định 1.5) cho kịp bấm quay, rồi chạy đúng 1 lần
+  const delay = RECORD ? parseFloat(qs.get("delay") || "1.5") : 0.3;
+  gsap.delayedCall(delay, () => master.play(0));
+});
+</script>
+</body>
+</html>
