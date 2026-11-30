@@ -566,6 +566,19 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 .pf-stats .bar i { display: block; height: 100%; width: 0; background: var(--orange); transition: width 1s var(--ease-out); }
 .pf-stats b { color: var(--orange); }
 .pf-note { margin: 12px 0 0; padding: 8px 10px; border-radius: 10px; background: #FFE9D9; font-size: 13px; font-weight: 700; }
+/* nối xong, bảng hồ sơ hiện: dòng hướng dẫn không cần nữa (khỏi bị bảng cắt ngang) */
+.s2 .hint { transition: opacity .3s; }
+.s2:has(.profile:not([hidden])) .hint { opacity: 0; }
+/* khung thấp: bảng gọn lại để chừa chỗ cho Hiếu bên dưới */
+@container (max-height: 760px) {
+  .profile { top: max(12cqh, 104px); padding: 12px 14px 12px; }
+  .pf-name { font-size: clamp(20px, 6.4cqw, 26px); }
+  .pf-traits { margin: 4px 0 6px; font-size: 13px; line-height: 1.35; }
+  .pf-stats { gap: 4px; }
+  .pf-stats li { font-size: 13px; }
+  .pf-stats .bar { height: 8px; }
+  .pf-note { margin-top: 8px; padding: 6px 9px; font-size: 12px; }
+}
 
 /* ---------- Màn 3 ---------- */
 .s3 { background: #8FC8EC; }

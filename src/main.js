@@ -218,28 +218,34 @@ async function boot() {
     "hat-mint",
     "popper",
   ];
+  // tải HẾT ảnh trước khi vào thiệp, để màn nào cũng hiện đủ ngay (kể cả điện thoại mạng chậm)
   const first = [
-    ...rig.map((n) => `assets/phu/rig/${n}.webp`),
-    ...hieu.files(),
-    ...phu.files(),
-    ...deco.map((n) => `assets/deco/${n}.webp`),
+    ...new Set([
+      ...rig.map((n) => `assets/phu/rig/${n}.webp`),
+      ...hieu.files(),
+      "assets/hieu/idle-full.webp",
+      ...phu.files(),
+      "assets/phu/bodoi.webp",
+      ...deco.map((n) => `assets/deco/${n}.webp`),
+      ...["nen-dem-sao", "nen-ve-dich", "nen-nui", "nen-ho", "nen-tiec"].map(
+        (n) => `assets/bg/${n}.webp`,
+      ),
+      ...["flag-health", "flag-money", "flag-adventure", "flag-team", "flag-wait", "flag-glow"].map(
+        (n) => `assets/deco/mt/${n}.webp`,
+      ),
+      ...[...document.querySelectorAll('img[src^="assets/"]')].map((i) =>
+        i.getAttribute("src"),
+      ),
+      ...[C.scene3.realPhoto, C.scene4.realPhoto, ...C.scene5.photos]
+        .map((p) => p?.photo)
+        .filter(Boolean),
+    ]),
   ];
   let done = 0;
   await Promise.all(
     first.map((src) =>
       preload(src).finally(() => progress(++done / first.length)),
     ),
-  );
-  // nền từng màn + ảnh thật: tải dần phía sau
-  setTimeout(
-    () =>
-      ["nen-dem-sao", "nen-ve-dich", "nen-nui", "nen-ho", "nen-tiec"].forEach(
-        (n) => preload(`assets/bg/${n}.webp`),
-      ),
-    300,
-  );
-  C.scene5.photos.forEach(
-    (p) => p.photo && setTimeout(() => preload(p.photo), 1500),
   );
 
   const jump = DEV ? +(location.hash.match(/man=(\d)/)?.[1] || 0) : 0;
@@ -1381,6 +1387,7 @@ function finishConstellation() {
       ul.appendChild(li);
     });
     card.hidden = false;
+    fitHieuUnderCard(card);
     if (!reduced)
       gsap.fromTo(
         card,
@@ -1403,6 +1410,21 @@ function finishConstellation() {
     say(C.scene2.done, 1200);
     later(() => showNext(true, C.ui.toRace), 2600);
   }, 6500);
+}
+// màn thấp (Messenger, Safari có thanh địa chỉ): Hiếu đè lên đáy bảng hồ sơ.
+// Đo chỗ trống dưới bảng (bố cục, không tính hiệu ứng lật) rồi thu Hiếu lại cho vừa; quá chật thì ẩn.
+function fitHieuUnderCard(card) {
+  const el = $(".char.hieu");
+  if (!el) return;
+  const a = app.getBoundingClientRect();
+  const cardBottom = card.offsetTop + card.offsetHeight + 6 + 10; // + bóng đổ + khoảng thở
+  const r = el.getBoundingClientRect();
+  const bottom = r.bottom - a.top;
+  const room = bottom - cardBottom;
+  if (r.height <= room) return;
+  if (room < 90) hieu.hide();
+  else el.style.setProperty("--mh", room + "px");
+  sceneCleanup.push(() => el.style.removeProperty("--mh"));
 }
 function shootArrow() {
   hieu.svg.classList.add("shot");
@@ -2329,7 +2351,6 @@ function enter8() {
     b.type = "button";
     b.className = "cr-photo";
     const img = new Image();
-    img.loading = "lazy";
     img.src = p.photo;
     img.alt = p.alt || p.caption || "";
     b.appendChild(img);
@@ -2373,7 +2394,6 @@ function enter8() {
       saveImage(src, name, "image/png");
     });
     const img = new Image();
-    img.loading = "lazy";
     img.src = src;
     img.alt = "";
     a.append(img);
