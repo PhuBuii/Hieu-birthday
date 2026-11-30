@@ -145,11 +145,21 @@ img { display: block; user-select: none; -webkit-user-drag: none; max-width: non
   border: 3px solid var(--ink); border-radius: 999px; padding: 12px 18px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
 #replay:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .record #replay, .still #replay { display: none; }
+/* Màn chờ tải (không cần font hay ảnh nào) */
+#loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 18px; background: #0d1430;
+  color: #FFF6EA; font: 700 17px/1.4 system-ui, sans-serif; transition: opacity .45s; }
+#loading.done { opacity: 0; pointer-events: none; }
+.ld-dots { display: flex; gap: 10px; }
+.ld-dots i { width: 14px; height: 14px; border-radius: 50%; background: #F5C242; animation: ld 0.9s ease-in-out infinite; }
+.ld-dots i:nth-child(2) { animation-delay: .15s; background: #F26A2E; } .ld-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes ld { 50% { transform: translateY(-12px); } }
+.still #loading, .record #loading { display: none; }
 .record, .record * { cursor: none !important; }
 @media (prefers-reduced-motion: reduce) { #grain { animation: none; } }
 </style>
 </head>
 <body>
+<div id="loading" role="status"><div class="ld-dots"><i></i><i></i><i></i></div><p>Đang gói quà cho Héo…</p></div>
 <div id="wrap">
 <div id="stage" aria-label="Teaser sinh nhật Héo">
   <!-- lớp xa: nền trời + sao -->
@@ -183,9 +193,10 @@ img { display: block; user-select: none; -webkit-user-drag: none; max-width: non
     </div>
     <div id="hieu" class="abs">
       <div class="pop"><div class="breath">
-        <img class="pose" data-pose="idle" src="idle-full.webp" alt="" />
-        <img class="pose" data-pose="jump" src="jump.webp" alt="" />
-        <img class="pose" data-pose="pout" src="pout.webp" alt="" />
+        <!-- chiều cao ghi sẵn (cao gốc × 860/760) để ảnh tải chậm vẫn hiện đúng cỡ -->
+        <img class="pose" data-pose="idle" src="idle-full.webp" alt="" style="height:860px" />
+        <img class="pose" data-pose="jump" src="jump.webp" alt="" style="height:842px" />
+        <img class="pose" data-pose="pout" src="pout.webp" alt="" style="height:860px" />
       </div></div>
       <div id="q"><span>?</span></div>
     </div>
@@ -402,7 +413,10 @@ strips.forEach((s, i) => (s.innerHTML = STRIPS[i].map((n) => `<b>${n}</b>`).join
 /* Hiếu */
 const P = {}; $$("#hieu .pose").forEach((im) => (P[im.dataset.pose] = im));
 const poseImgs = Object.values(P), pop = $("#hieu .pop"), breath = $("#hieu .breath");
-const sizePoses = () => poseImgs.forEach((im) => (im.style.height = (im.naturalHeight * 860) / 760 + "px"));
+// Ảnh chưa tải xong có naturalHeight = 0: giữ chiều cao ghi sẵn trong HTML, tải xong thì tính lại cho chuẩn
+const sizeOne = (im) => { if (im.naturalHeight) im.style.height = (im.naturalHeight * 860) / 760 + "px"; };
+poseImgs.forEach((im) => im.addEventListener("load", () => sizeOne(im)));
+const sizePoses = () => poseImgs.forEach(sizeOne);
 function pose(tl, name, at, squash = true) {
   tl.set(poseImgs, { autoAlpha: 0 }, at).set(P[name], { autoAlpha: 1 }, at);
   if (squash) tl.ft(pop, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1,.45)" }, at);
@@ -697,7 +711,7 @@ function build() {
 $("#replay").addEventListener("click", () => master.restart());
 addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); master.paused(!master.paused()); } });
 
-const loaded = (im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; });
+const loaded = (im) => im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); });
 const ready = Promise.all([
   ...[...document.images].map(loaded),
   document.fonts.load("900 96px 'Playfair Display'", "Chưa tới giờ đâu Héo ơi CẠCH 00"),
@@ -705,7 +719,10 @@ const ready = Promise.all([
   document.fonts.load("800 58px 'Be Vietnam Pro'", "Nhớ thức nhé"),
   document.fonts.load("800 15px 'Be Vietnam Pro'", "Phát lại"),
 ]).catch(() => {});
-Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]).then(() => {
+// Chờ đủ ảnh + chữ (mạng 4G hay trình duyệt trong Zalo/Messenger có thể mất vài giây), tối đa 15 giây
+Promise.race([ready, new Promise((r) => setTimeout(r, 15000))]).then(() => {
+  const ld = document.getElementById("loading");
+  if (ld) { ld.classList.add("done"); setTimeout(() => ld.remove(), 500); }
   sizePoses();
   build();
   applyCam();
