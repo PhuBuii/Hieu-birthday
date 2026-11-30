@@ -61,11 +61,14 @@
     "remindTitle": "Open the birthday card 🎂",
     "remindNote": "Time to open your gift: https://hieu-birthday.vercel.app/",
     "pokes": {
-      "3": "Hey, stop poking!",
-      "6": "Again? It's not time yet!",
-      "10": "One more poke and I bite! 😤",
-      "16": "Fine… still not opening early 😝"
+      "3": "Hey, stop poking!"
     },
+    "secretSay": "Can't wait anymore, huh? To peek early you need Phú Bùi's code",
+    "secretTitle": "Enter Phú Bùi's code",
+    "secretNote": "Got the code? It opens right away. If not, wait till 00:00.",
+    "secretPlaceholder": "8 digits",
+    "secretBtn": "Open the card",
+    "secretWrong": "Wrong code, go ask Phú Bùi 😝",
     "timeLines": {
       "late": "Up this late? Can you even wake up tomorrow?",
       "morning": "Opening gifts right after waking up, huh!",

@@ -93,11 +93,14 @@
     "remindTitle": "Mở thiệp sinh nhật 🎂",
     "remindNote": "Tới giờ mở quà rồi nè: https://hieu-birthday.vercel.app/",
     "pokes": {
-      "3": "Ê, đừng có chọc!",
-      "6": "Chọc nữa hả? Chưa tới giờ mà!",
-      "10": "Chạm nữa là cắn á! 😤",
-      "16": "Thôi được rồi… vẫn không mở sớm đâu 😝"
+      "3": "Ê, đừng có chọc!"
     },
+    "secretSay": "Nôn lắm rồi chứ gìiii, muốn xem trước phải có mã của Phú Bùi",
+    "secretTitle": "Nhập mã của Phú Bùi",
+    "secretNote": "Có mã thì mở liền, không có thì đợi tới 00:00 nha.",
+    "secretPlaceholder": "8 chữ số",
+    "secretBtn": "Mở thiệp",
+    "secretWrong": "Sai mã rồi, hỏi Phú Bùi đi 😝",
     "timeLines": {
       "late": "Thức khuya dữ ha, mai dậy nổi hông?",
       "morning": "Mới ngủ dậy đã mở quà, ghiền dữ ha!",

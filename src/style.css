@@ -827,3 +827,9 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 #app .todo-btn { position: absolute; top: max(18px, calc(env(safe-area-inset-top) + 6px)); left: 144px; bottom: auto; min-height: 28px; padding: 0 10px; font-size: 12px; box-shadow: 0 3px 0 rgba(42, 33, 34, .35); }
 /* điện thoại: nút nháp thu gọn còn "● 2" để chừa chỗ cho nút EN/VI */
 @container (max-width: 480px) { #app .todo-btn .todo-full { display: none; } }
+/* ô nhập mã xem trước */
+.secret-form { display: grid; gap: 10px; margin: 4px 0 6px; }
+.secret-input { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 2.5px solid var(--line); background: #fff; color: var(--ink); font: 800 24px/1 var(--font-body); letter-spacing: .3em; text-align: center; }
+.secret-input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.secret-msg { min-height: 1.3em; margin: 0; font-size: 14px; font-weight: 700; color: #C8372D; }
+.secret-input::placeholder { letter-spacing: normal; font-size: 16px; font-weight: 600; }

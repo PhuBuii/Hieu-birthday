@@ -44,6 +44,10 @@ const clockOffset = Number.isNaN(fakeNow) ? 0 : fakeNow - Date.now();
 const now = () => Date.now() + clockOffset;
 // nhớ màn đang xem (xem hàm saveProgress); khai báo sớm vì boot() đọc ngay lúc tải
 const VISITS_KEY = "kh-visits";
+// mã xem trước của Phú: chỉ lưu SHA-256, không để mã gốc trong code
+const SECRET_HASH = "43774f3ed307ff22658156b2be5edfb69b9dcb345d9111668a15c7ce7867be70";
+const SECRET_POKES = 5;
+const EARLY_KEY = "kh-early";
 const VOUCHERS_KEY = "kh-vouchers";
 const WANTS_KEY = "kh-wants";
 const PROGRESS_KEY = "kh-progress";
@@ -861,7 +865,7 @@ function captionNode(p) {
 // ---------------------------------------------------------------- màn 1: khóa giờ + hộp quà
 const unlockTime = () => Date.parse(C.unlockAt);
 function isLocked() {
-  return !PREVIEW && now() < unlockTime();
+  return !PREVIEW && !earlyUnlocked() && now() < unlockTime();
 }
 
 function enter1() {
@@ -913,6 +917,7 @@ function enter1() {
         });
     }, 2600);
     const tick = () => {
+      if (!app.classList.contains("is-locked")) return clearInterval(t);
       const left = Math.max(0, unlockTime() - now());
       const d = Math.floor(left / 864e5),
         h = Math.floor(left / 36e5) % 24,
@@ -986,15 +991,18 @@ function bind1() {
         .timeline()
         .to(hieu.rig, { scaleY: 0.9, scaleX: 1.06, duration: 0.08 })
         .to(hieu.rig, { scaleY: 1, scaleX: 1, duration: 0.4, ease: "elastic.out(1, .4)" });
-    const line = C.scene1.pokes?.[state.pokes];
-    if (!line) return;
-    say(line);
-    if (state.pokes >= 10) {
+    // chọc đủ 5 lần: Hiếu "bắt bài", rồi hiện ô nhập mã của Phú để xem trước
+    if (state.pokes === SECRET_POKES) {
+      say(C.scene1.secretSay);
       hieu.hop(2);
       buzz([30, 40, 30]);
       if (!reduced)
         gsap.fromTo(".countdown", { x: -10 }, { x: 0, duration: 0.6, ease: "elastic.out(1, .2)" });
+      later(askSecret, 2600);
+      return;
     }
+    const line = C.scene1.pokes?.[state.pokes];
+    if (line) say(line);
   });
   $(".gift").addEventListener("click", () => {
     if (state.giftOpen || current !== 1) return;
@@ -3036,4 +3044,59 @@ async function showCertificate() {
   } finally {
     btn.disabled = false;
   }
+}
+
+// ---------------------------------------------------------------- mở sớm bằng mã của Phú
+function earlyUnlocked() {
+  try {
+    return localStorage.getItem(EARLY_KEY) === SECRET_HASH;
+  } catch {
+    return false;
+  }
+}
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function askSecret() {
+  if (current !== 1 || !app.classList.contains("is-locked")) return;
+  const S = C.scene1;
+  hideSay();
+  const form = document.createElement("form");
+  form.className = "secret-form";
+  form.noValidate = true;
+  form.innerHTML =
+    '<input class="secret-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8">' +
+    '<button class="btn btn-main" type="submit"></button>' +
+    '<p class="secret-msg" role="status" aria-live="polite"></p>';
+  const input = form.querySelector("input");
+  const msg = form.querySelector(".secret-msg");
+  input.placeholder = S.secretPlaceholder;
+  input.setAttribute("aria-label", S.secretTitle);
+  form.querySelector("button").textContent = S.secretBtn;
+  input.addEventListener("input", () => (msg.textContent = ""));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = input.value.replace(/\D/g, "");
+    let ok = false;
+    try {
+      ok = (await sha256(code)) === SECRET_HASH;
+    } catch {}
+    if (!ok) {
+      msg.textContent = S.secretWrong;
+      buzz([40, 30, 40]);
+      if (!reduced) gsap.fromTo(input, { x: -10 }, { x: 0, duration: 0.5, ease: "elastic.out(1, .2)" });
+      input.select();
+      return;
+    }
+    try {
+      localStorage.setItem(EARLY_KEY, SECRET_HASH);
+    } catch {}
+    closeModal();
+    countVisit();
+    unlockNow();
+  });
+  openModal({ title: S.secretTitle, text: S.secretNote, node: form });
+  state.pokes = 0; // đóng popup thì chọc lại 5 lần để mở lại
+  setTimeout(() => input.focus(), 50);
 }
